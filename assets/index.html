@@ -188,6 +188,12 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
 .ring span{width:80px;height:80px;border-radius:50%;background:var(--card);display:grid;place-items:center;
   text-align:center;font-size:12px;font-weight:700}
 .legend .item{border:0;padding:4px 0}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;margin:0;padding:10px 4px;font-size:14px}
+.tabs button.off{background:var(--card);color:var(--main)}
+.viewing{border:2px solid #f08c00}
+.viewing small,#myViewers small,#sharedWithMe small{display:block}
+.tabs{margin-bottom:12px}
 #authError{color:var(--red);font-weight:700;text-align:center;font-size:14px;margin-top:8px}
 @keyframes float{50%{transform:translateY(24px) scale(1.06)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
@@ -207,6 +213,7 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
     <span id="bannerDate"></span>
   </div>
   <div id="bankHome"></div>
+  <div id="shareHome"></div>
   <div class="quick">
     <button type="button" class="tile money" data-go="chi"><i>👛</i>
       <span>Chi tiêu<small id="homeMoney"></small></span></button>
@@ -431,6 +438,7 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
     </form>
   </div>
   <button type="button" class="entry" data-go="matkhau"><i>🔒</i><span>Đổi mật khẩu<small>Cần nhập mật khẩu hiện tại</small></span></button>
+  <button type="button" class="entry" data-go="chiase"><i>🤝</i><span>Chia sẻ<small id="subShare"></small></span></button>
   <button type="button" class="del" id="logout">Đăng xuất</button>
 </section>
 <section data-view="matkhau" hidden>
@@ -447,6 +455,25 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
     </form>
   </div>
 </section>
+
+<section data-view="chiase" hidden>
+  <div class="card">
+    <h3>Mời người xem</h3>
+    <form id="fInvite" novalidate>
+      <input id="inviteName" placeholder="Tên đăng nhập của họ" autocapitalize="none" spellcheck="false">
+      <label class="check"><input type="checkbox" id="part-chitieu"> Chi tiêu (số dư, quỹ, lịch sử)</label>
+      <label class="check"><input type="checkbox" id="part-vay"> Khoản vay</label>
+      <label class="check"><input type="checkbox" id="part-lich"> Lịch nhắc</label>
+      <button id="inviteSend">Mời</button>
+    </form>
+    <small>Người được mời chỉ xem, không sửa được. Gỡ quyền lúc nào cũng được.</small>
+  </div>
+  <div id="shareNote" class="empty"></div>
+  <div id="sharedWithMe"></div>
+  <h3>Người xem sổ của tôi</h3>
+  <div id="myViewers"></div>
+</section>
+<section data-view="xem" hidden><div id="bookView"></div></section>
 
 <section data-view="lichsu" hidden><div class="card" id="history"></div></section>
 
@@ -542,6 +569,7 @@ window.onerror = (message, file, row) => {
 <script src="bank.js"></script>
 <script src="loans.js"></script>
 <script src="profile.js"></script>
+<script src="share.js"></script>
 <script>
 const KEY = "vi-va-lich:" + (session ? session.uid : "khach");
 let data = {free: 0, saving: 0, funds: [], history: [], events: [], next: 1,
@@ -1404,13 +1432,14 @@ const VIEWS = {home: ["Xin chào 👋", ""], chi: ["Chi tiêu 👛", ""],
   quy: ["Quỹ của tôi", "chi"], chiphi: ["Khoản chi", "chi"], lichsu: ["Lịch sử", "chi"], tongquan: ["Tổng quan", "chi"],
   ct: ["Chi tiết quỹ", "quy"],
   no: ["Trả nợ 💳", "chi"], tietkiem: ["Tiết kiệm 🐷", "chi"],
-  nganhang: ["Ngân hàng 🏦", "chi"], hoso: ["Hồ sơ của tôi", ""], matkhau: ["Đổi mật khẩu", "hoso"], vay: ["Khoản vay 🏛️", "chi"], themvay: ["Kê khai khoản vay", "vay"],
+  nganhang: ["Ngân hàng 🏦", "chi"], chiase: ["Chia sẻ 🤝", "hoso"], xem: ["Sổ được chia sẻ", "chiase"], hoso: ["Hồ sơ của tôi", ""], matkhau: ["Đổi mật khẩu", "hoso"], vay: ["Khoản vay 🏛️", "chi"], themvay: ["Kê khai khoản vay", "vay"],
   v: ["Khoản vay", "vay"], lich: ["Nhắc lịch ⏰", ""], themlich: ["Thêm lịch trình", "lich"],
   homnay: ["Hôm nay", "lich"], tatca: ["Tất cả lịch", "lich"]};
 
 function current() {
   const name = location.hash.slice(1);
   if (name.startsWith("f-")) return "ct";
+  if (name.startsWith("xem-")) return "xem";
   if (/^(v|vbd|vlt)-\d+$|^vtong$/.test(name)) return "v";
   return VIEWS[name] ? name : "home";
 }
@@ -1488,6 +1517,7 @@ show();
 startBank();
 setupLoans();
 setupProfile();
+setupShare();
 // Qua ngay moi khi app dang mo
 setInterval(() => { if (roll()) save(); }, 30000);
 document.addEventListener("visibilitychange", () => {

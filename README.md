@@ -17,6 +17,9 @@ App Android quản lý chi tiêu và nhắc lịch, đăng nhập và lưu dữ 
 ## Hồ sơ và khôi phục
 `assets/profile.js`: tên hiển thị, ảnh đại diện (lưu trong dữ liệu người dùng), đổi mật khẩu, khôi phục sau khi xoá tiền.
 
+## Chia sẻ (chỉ xem)
+Bảng `chia_se`, hàm `moi_xem` và `xem_so`: chủ sổ chọn phần được xem (`chitieu`, `vay`, `lich`), máy chủ chỉ trả đúng phần đó. Bảng `du_lieu` vẫn chỉ chủ sổ đọc được. `assets/share.js` chỉ hiển thị, không lưu dữ liệu người khác.
+
 ## Bảo trì và cập nhật
 Bảng `cau_hinh` trên Supabase (một dòng duy nhất):
 - `bao_tri`: bật để khoá app với thông báo trong `thong_bao`
