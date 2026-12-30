@@ -180,6 +180,10 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
 #gate h2{margin:0 0 8px;font-size:26px}
 #gate p{margin:0 0 22px;opacity:.9;max-width:320px}
 #gate button{max-width:320px;background:#fff;color:var(--main);padding:15px}
+.ring{flex:none;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--line)}
+.ring span{width:80px;height:80px;border-radius:50%;background:var(--card);display:grid;place-items:center;
+  text-align:center;font-size:12px;font-weight:700}
+.legend .item{border:0;padding:4px 0}
 #authError{color:var(--red);font-weight:700;text-align:center;font-size:14px;margin-top:8px}
 @keyframes float{50%{transform:translateY(24px) scale(1.06)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
@@ -240,6 +244,7 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   <button type="button" class="entry" data-go="quy"><i>🗂️</i><span>Quỹ của tôi<small id="subFund"></small></span></button>
   <button type="button" class="entry" data-go="tongquan"><i>📊</i><span>Tổng quan<small id="subToday"></small></span></button>
   <button type="button" class="entry" data-go="no"><i>💳</i><span>Trả nợ<small id="subDebt"></small></span></button>
+  <button type="button" class="entry" data-go="vay"><i>🏛️</i><span>Khoản vay<small id="subLoan"></small></span></button>
   <button type="button" class="entry" data-go="tietkiem"><i>🐷</i><span>Tiết kiệm<small id="subSave"></small></span></button>
   <button type="button" class="entry" data-go="nganhang" id="bankEntry" hidden><i>🏦</i><span>Ngân hàng<small id="subBank"></small></span></button>
   <button type="button" class="entry" data-go="lichsu"><i>📜</i><span>Lịch sử<small>Các khoản đã ghi</small></span></button>
@@ -376,6 +381,36 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   </div>
 </section>
 
+<section data-view="vay" hidden><div id="loanList"></div></section>
+<section data-view="v" hidden><div id="loanView"></div></section>
+<section data-view="themvay" hidden>
+  <div class="card">
+    <form id="fLoan" novalidate>
+      <label class="lb">Bên cho vay</label>
+      <input id="loanName" placeholder="Ví dụ Công ty tài chính, người thân">
+      <label class="lb">Số tiền vay (₫)</label>
+      <input id="loanAmount" class="vnd" type="text" inputmode="numeric" autocomplete="off">
+      <label class="lb">Kỳ hạn (số tháng)</label>
+      <input id="loanTerm" type="number" inputmode="numeric" min="1" max="360" placeholder="Ví dụ 12">
+      <label class="lb">Trả mỗi tháng (₫)</label>
+      <input id="loanMonthly" class="vnd" type="text" inputmode="numeric" autocomplete="off">
+      <label class="lb">Đã trả được mấy kỳ</label>
+      <input id="loanPaid" type="number" inputmode="numeric" min="0" placeholder="0">
+      <label class="lb">Ngày trả kỳ tới</label>
+      <input id="loanDue" type="date">
+      <label class="lb">Nhắc vào lịch</label>
+      <input id="loanTime" type="time" value="08:00">
+      <select id="loanBefore">
+        <option value="0">Nhắc đúng ngày đến hạn</option>
+        <option value="1440">Nhắc trước 1 ngày</option>
+        <option value="4320">Nhắc trước 3 ngày</option>
+      </select>
+      <div id="loanPreview" class="green"></div>
+      <button id="loanSave">Thêm khoản vay</button>
+    </form>
+  </div>
+</section>
+
 <section data-view="lichsu" hidden><div class="card" id="history"></div></section>
 
 <section data-view="lich" hidden>
@@ -468,10 +503,11 @@ window.onerror = (message, file, row) => {
 </script>
 <script src="cloud.js"></script>
 <script src="bank.js"></script>
+<script src="loans.js"></script>
 <script>
 const KEY = "vi-va-lich:" + (session ? session.uid : "khach");
 let data = {free: 0, saving: 0, funds: [], history: [], events: [], next: 1,
-  salary: 0, salaryMonth: "", day: "", words: {}, debts: []};
+  salary: 0, salaryMonth: "", day: "", words: {}, debts: [], loans: []};
 try { Object.assign(data, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 // Chuyen quy cua ban cu sang dang moi
 data.funds.forEach(f => {
@@ -1018,6 +1054,7 @@ function render() {
   renderDetail();
   renderHome();
   renderBank();
+  renderLoans();
 
   const chosen = $("outFund").value;
   $("outFund").replaceChildren(...[{id: "", name: "— Chọn quỹ —"}, ...data.funds,
@@ -1064,9 +1101,10 @@ function eventList(id, list, emptyText) {
       el("div", ev.name, "amount"),
       el("div", "🕒 " + ev.at.slice(11) + " · " + ev.at.slice(0, 10).split("-").reverse().join("/")),
       el("small", (ev.repeat === "daily" ? "🔁 Hằng ngày · " : "")
-        + (ev.debt ? "Lịch trả nợ" : ev.before ? "Nhắc trước " + ev.before + " phút" : "Nhắc đúng giờ")));
+        + (ev.debt || ev.loan ? "Lịch trả nợ" : ev.before ? "Nhắc trước " + ev.before + " phút" : "Nhắc đúng giờ")));
     const row = line(info,
-      button(ev.debt && !ev.done ? "Trả" : "✓", () => {
+      button((ev.debt || ev.loan) && !ev.done ? "Trả" : "✓", () => {
+        if (ev.loan) return location.hash = "v-" + ev.loan;
         const d = ev.debt && findDebt(ev.debt);
         if (d && !ev.done) return payDebt(d);
         ev.done = !ev.done; save();
@@ -1076,7 +1114,7 @@ function eventList(id, list, emptyText) {
           data.events = data.events.filter(x => x !== ev); save();
         }
       }, "del"));
-    if (ev.debt) row.lastChild.lastChild.remove();
+    if (ev.debt || ev.loan) row.lastChild.lastChild.remove();
     row.classList.add("item");
     return row;
   }));
@@ -1119,7 +1157,8 @@ function changeBalance(id, amount) {
 }
 function deleteHistory(h) {
   if (!confirm("Xoá và hoàn lại khoản này?")) return;
-  if (h.type === "out") changeBalance(h.fund, h.amount);
+  if (h.loan) undoLoanPayment(h);
+  else if (h.type === "out") changeBalance(h.fund, h.amount);
   else if (h.type === "debt") {
     const d = findDebt(h.debt);
     if (d) {
@@ -1324,12 +1363,14 @@ const VIEWS = {home: ["Xin chào 👋", ""], chi: ["Chi tiêu 👛", ""],
   quy: ["Quỹ của tôi", "chi"], chiphi: ["Khoản chi", "chi"], lichsu: ["Lịch sử", "chi"], tongquan: ["Tổng quan", "chi"],
   ct: ["Chi tiết quỹ", "quy"],
   no: ["Trả nợ 💳", "chi"], tietkiem: ["Tiết kiệm 🐷", "chi"],
-  nganhang: ["Ngân hàng 🏦", "chi"], lich: ["Nhắc lịch ⏰", ""], themlich: ["Thêm lịch trình", "lich"],
+  nganhang: ["Ngân hàng 🏦", "chi"], vay: ["Khoản vay 🏛️", "chi"], themvay: ["Kê khai khoản vay", "vay"],
+  v: ["Khoản vay", "vay"], lich: ["Nhắc lịch ⏰", ""], themlich: ["Thêm lịch trình", "lich"],
   homnay: ["Hôm nay", "lich"], tatca: ["Tất cả lịch", "lich"]};
 
 function current() {
   const name = location.hash.slice(1);
   if (name.startsWith("f-")) return "ct";
+  if (/^(v|vbd|vlt)-\d+$|^vtong$/.test(name)) return "v";
   return VIEWS[name] ? name : "home";
 }
 function show() {
@@ -1341,11 +1382,15 @@ function show() {
   $("title").hidden = name === "home";
   scrollTo(0, 0);
   renderDetail();
+  renderLoans(true);
   enter(document.querySelector('[data-view="' + name + '"]'));
 }
 document.querySelectorAll("[data-go]").forEach(b =>
   b.onclick = () => location.hash = b.dataset.go);
-$("back").onclick = () => location.hash = VIEWS[current()][1];
+$("back").onclick = () => {
+  const sub = location.hash.match(/^#(?:vbd|vlt)-(\d+)$/);
+  location.hash = sub ? "v-" + sub[1] : VIEWS[current()][1];
+};
 window.addEventListener("hashchange", show);
 
 // Hieu ung song khi bam nut
@@ -1372,9 +1417,10 @@ function remind() {
   $("alert").hidden = false;
   $("alert").textContent = "🔔 Đến giờ:\n"
     + due.map(ev => ev.at.slice(11) + " " + ev.name).join("\n");
-  if (due.some(ev => ev.debt))
+  const loan = due.find(ev => ev.loan);
+  if (due.some(ev => ev.debt) || loan)
     $("alert").textContent += "\n👉 Chạm vào đây để nhập số tiền đã trả";
-  $("alert").dataset.go = due.some(ev => ev.debt) ? "no" : "";
+  $("alert").dataset.go = loan ? "v-" + loan.loan : due.some(ev => ev.debt) ? "no" : "";
   if (navigator.vibrate) navigator.vibrate([300, 200, 300]);
   save();
 }
@@ -1399,6 +1445,7 @@ save();
 booting = false;
 show();
 startBank();
+setupLoans();
 // Qua ngay moi khi app dang mo
 setInterval(() => { if (roll()) save(); }, 30000);
 document.addEventListener("visibilitychange", () => {

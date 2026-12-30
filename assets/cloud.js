@@ -158,7 +158,7 @@ function setAlarms() {
     const daily = ev.repeat === "daily";
     if (daily) while (at <= now) at += 86400000;
     return {at, daily, done: ev.done && !daily,
-      title: ev.name, text: ev.at.slice(11) + (ev.debt ? " · Đến hạn trả nợ" : " · Nhắc lịch")};
+      title: ev.name, text: ev.at.slice(11) + (ev.debt || ev.loan ? " · Đến hạn trả nợ" : " · Nhắc lịch")};
   }).filter(x => !x.done && x.at > now);
   window.Android.schedule(JSON.stringify(list));
 }
