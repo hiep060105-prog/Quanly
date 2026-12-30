@@ -173,6 +173,13 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
 .panel button.ghost{background:#eeecfd;color:var(--main)}
 .panel button.link{background:none;color:var(--mute);font-weight:600;padding:10px}
 .panel button:disabled{opacity:.55}
+#gate{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;padding:30px;text-align:center;color:#fff;
+  background:linear-gradient(150deg,#3b2f8f,#6a5cf0 55%,#13b5a6)}
+#gate .logo{margin-bottom:18px}
+#gate h2{margin:0 0 8px;font-size:26px}
+#gate p{margin:0 0 22px;opacity:.9;max-width:320px}
+#gate button{max-width:320px;background:#fff;color:var(--main);padding:15px}
 #authError{color:var(--red);font-weight:700;text-align:center;font-size:14px;margin-top:8px}
 @keyframes float{50%{transform:translateY(24px) scale(1.06)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
@@ -421,6 +428,13 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
       <button type="button" class="link" id="loadOut">Đăng xuất</button>
     </div>
   </div>
+</div>
+
+<div id="gate" hidden>
+  <div class="logo" id="gateIcon"></div>
+  <h2 id="gateTitle"></h2>
+  <p id="gateText"></p>
+  <button type="button" id="gateButton"></button>
 </div>
 
 <div id="toast"></div>

@@ -8,6 +8,14 @@ App Android quản lý chi tiêu và nhắc lịch, đăng nhập và lưu dữ 
 - `src/`: phần Android (WebView, thông báo)
 - `build.sh`: đóng gói APK
 
+## Bảo trì và cập nhật
+Bảng `cau_hinh` trên Supabase (một dòng duy nhất):
+- `bao_tri`: bật để khoá app với thông báo trong `thong_bao`
+- `ban_moi`: số `versionCode` mới nhất, app thấp hơn bắt buộc cập nhật
+- `link_tai`: link file APK trong thư mục `phat-hanh/`
+
+Khi phát hành: tăng `versionCode`, đóng gói, đẩy APK vào `phat-hanh/`, kiểm tra link tải được rồi mới sửa `ban_moi` và `link_tai`.
+
 ## Đóng gói
 Cần JDK, aapt, dalvik-exchange, zipalign, apksigner và android.jar (API 23).
 

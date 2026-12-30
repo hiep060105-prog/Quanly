@@ -68,6 +68,26 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface
+        public int version() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        // Chi mo link tai ban moi tu kho cua app
+        @JavascriptInterface
+        public void open(String url) {
+            if (!url.startsWith("https://github.com/hiep060105-prog/")) return;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Exception e) {
+                android.util.Log.e("QuanLy", "Khong mo duoc link", e);
+            }
+        }
+
+        @JavascriptInterface
         public void schedule(String json) {
             Alarms.replace(getApplicationContext(), json);
         }

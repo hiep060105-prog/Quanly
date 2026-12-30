@@ -52,6 +52,41 @@ async function token() {
   return session.access;
 }
 
+/* ---------- BAO TRI VA CAP NHAT ---------- */
+const VERSION = window.Android && window.Android.version ? window.Android.version() : 0;
+let maintenance = false;
+
+function showGate(config) {
+  const update = VERSION > 0 && config.ban_moi > VERSION;
+  maintenance = !!config.bao_tri;
+  q("gate").hidden = !maintenance && !update;
+  if (q("gate").hidden) return;
+  document.activeElement.blur();
+  q("gateIcon").textContent = maintenance ? "🛠️" : "🚀";
+  q("gateTitle").textContent = maintenance ? "Đang bảo trì" : "Đã có bản mới";
+  q("gateText").textContent = maintenance ? config.thong_bao
+    : "Bạn cần cập nhật để dùng tiếp. Tải xong hãy mở file và bấm Cài đặt. Đừng gỡ app cũ.";
+  q("gateButton").textContent = maintenance ? "Thử lại" : "Cập nhật";
+  q("gateButton").onclick = maintenance ? checkConfig : () => window.Android.open(config.link_tai);
+}
+
+async function checkConfig() {
+  try {
+    const rows = await call("/rest/v1/cau_hinh?select=bao_tri,thong_bao,ban_moi,link_tai&id=eq.1");
+    if (!rows[0]) return;
+    localStorage.setItem("ql-config", JSON.stringify(rows[0]));
+    showGate(rows[0]);
+  } catch (e) {}
+}
+// Mat mang: van bat cap nhat neu da biet co ban moi, nhung khong khoa vi bao tri cu
+function watchConfig() {
+  const saved = read("ql-config");
+  if (saved) showGate({...saved, bao_tri: false});
+  checkConfig();
+  setInterval(checkConfig, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkConfig(); });
+}
+
 /* ---------- DONG BO ---------- */
 const state = text => { q("cloud").textContent = text; };
 
@@ -108,6 +143,7 @@ async function syncOnce() {
 }
 // Moi lan chi chay mot lan dong bo
 function sync() {
+  if (maintenance) return Promise.resolve();
   if (!busy) busy = syncOnce().finally(() => busy = null);
   return busy;
 }
@@ -193,6 +229,7 @@ async function logout() {
 
 /* ---------- KHOI DONG ---------- */
 async function start() {
+  watchConfig();
   q("logout").onclick = q("loadOut").onclick = logout;
   if (!session) {
     document.body.classList.add("locked");

@@ -1,6 +1,7 @@
 obj/
 bin/
 *.apk
+!phat-hanh/*.apk
 *.idsig
 *.keystore
 matkhau-keystore.txt
