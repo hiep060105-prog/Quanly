@@ -113,7 +113,7 @@ b{font-weight:800}
   padding:18px;box-shadow:0 14px 30px #3b2f8f40;text-shadow:0 2px 8px #0008}
 .banner::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#1008)}
 .banner>*{position:relative}
-.banner .hello{font-size:25px;font-weight:800;line-height:1.25}
+.banner .hello{white-space:pre-line;font-size:25px;font-weight:800;line-height:1.25}
 .chip{align-self:flex-start;margin-bottom:auto;background:#ffffff33;backdrop-filter:blur(8px);
   border-radius:30px;padding:6px 14px;font-weight:600;font-size:13px}
 button.photo{position:absolute;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;
@@ -148,9 +148,13 @@ button.ftile{min-height:140px;margin:0;padding:14px;border-radius:22px;text-alig
 .buttons button{margin:0}
 @keyframes flow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.account{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.account small{display:block}
-.account button{width:auto;margin:0;padding:10px 14px}
+.entry .avatar{background-color:var(--main);background-size:cover;background-position:center;color:#fff;
+  border-radius:50%;font-size:22px;font-weight:800}
+.avatar.big{width:110px;height:110px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:var(--main) center/cover;color:#fff;font-size:46px;font-weight:800}
+.center{text-align:center}
+.reset button{margin:0}
+.reset button:disabled{opacity:.4}
 body.locked>header,body.locked>section,body.locked>#alert{display:none!important}
 #auth{position:fixed;inset:0;z-index:3;overflow:auto;display:flex;padding:24px 18px;color:#fff;
   background:linear-gradient(150deg,#3b2f8f,#6a5cf0 45%,#13b5a6);background-size:200% 200%;
@@ -215,10 +219,7 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   </div>
   <div class="card tip"><i>💡</i><span id="tip"></span></div>
   <button type="button" class="del" id="homeReset" hidden>Bỏ ảnh nền trang chủ</button>
-  <div class="card account">
-    <span>👤 <b id="who"></b><small id="cloud"></small></span>
-    <button type="button" class="del" id="logout">Đăng xuất</button>
-  </div>
+  <button type="button" class="entry account" data-go="hoso"><i class="avatar" id="miniAvatar"></i><span><b id="who"></b><small id="cloud"></small></span></button>
 </section>
 
 <section data-view="chi" hidden>
@@ -248,7 +249,10 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   <button type="button" class="entry" data-go="tietkiem"><i>🐷</i><span>Tiết kiệm<small id="subSave"></small></span></button>
   <button type="button" class="entry" data-go="nganhang" id="bankEntry" hidden><i>🏦</i><span>Ngân hàng<small id="subBank"></small></span></button>
   <button type="button" class="entry" data-go="lichsu"><i>📜</i><span>Lịch sử<small>Các khoản đã ghi</small></span></button>
-  <button type="button" class="del" id="resetMoney">🗑️ Xoá tất cả tiền để nhập lại</button>
+  <div class="buttons reset">
+    <button type="button" id="restoreMoney">♻️ Khôi phục</button>
+    <button type="button" class="del" id="resetMoney">🗑️ Xoá tất cả tiền</button>
+  </div>
 </section>
 
 <section data-view="tongquan" hidden>
@@ -411,6 +415,39 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   </div>
 </section>
 
+<section data-view="hoso" hidden>
+  <div class="card center">
+    <div class="avatar big" id="bigAvatar"></div>
+    <small id="loginName"></small>
+    <button type="button" id="avatarChange">📷 Đổi ảnh đại diện</button>
+    <button type="button" class="del" id="avatarRemove">Bỏ ảnh</button>
+    <input type="file" id="pickAvatar" accept="image/*" hidden>
+  </div>
+  <div class="card">
+    <form id="fName">
+      <label class="lb">Tên hiển thị</label>
+      <input id="fullName" maxlength="40" placeholder="Ví dụ Nguyễn Văn A">
+      <button>Lưu tên</button>
+    </form>
+  </div>
+  <button type="button" class="entry" data-go="matkhau"><i>🔒</i><span>Đổi mật khẩu<small>Cần nhập mật khẩu hiện tại</small></span></button>
+  <button type="button" class="del" id="logout">Đăng xuất</button>
+</section>
+<section data-view="matkhau" hidden>
+  <div class="card">
+    <form id="fPass" novalidate>
+      <label class="lb">Mật khẩu hiện tại</label>
+      <input id="oldPass" type="password" autocomplete="current-password">
+      <label class="lb">Mật khẩu mới (ít nhất 6 ký tự)</label>
+      <input id="newPass" type="password" autocomplete="new-password">
+      <label class="lb">Nhập lại mật khẩu mới</label>
+      <input id="newPass2" type="password" autocomplete="new-password">
+      <div id="passNote" class="red"></div>
+      <button id="passSave">Đổi mật khẩu</button>
+    </form>
+  </div>
+</section>
+
 <section data-view="lichsu" hidden><div class="card" id="history"></div></section>
 
 <section data-view="lich" hidden>
@@ -504,6 +541,7 @@ window.onerror = (message, file, row) => {
 <script src="cloud.js"></script>
 <script src="bank.js"></script>
 <script src="loans.js"></script>
+<script src="profile.js"></script>
 <script>
 const KEY = "vi-va-lich:" + (session ? session.uid : "khach");
 let data = {free: 0, saving: 0, funds: [], history: [], events: [], next: 1,
@@ -880,8 +918,9 @@ const ART = "url(\"data:image/svg+xml," + encodeURIComponent(
   + "<path d='M0 190q80-45 170-12t230-8v50H0Z' fill='#39297d'/></svg>") + "\")";
 function renderHome() {
   const hour = new Date().getHours();
-  $("hello").textContent = hour < 11 ? "Chào buổi sáng ☀️" : hour < 14 ? "Chào buổi trưa 🌤️"
-    : hour < 18 ? "Chào buổi chiều 🌇" : "Chào buổi tối 🌙";
+  $("hello").textContent = (hour < 11 ? "Chào buổi sáng ☀️" : hour < 14 ? "Chào buổi trưa 🌤️"
+    : hour < 18 ? "Chào buổi chiều 🌇" : "Chào buổi tối 🌙")
+    + (data.profile && data.profile.name ? "\n" + data.profile.name : "");
   const first = data.history.map(h => h.date).concat(data.since || today()).sort()[0];
   data.since = first;
   const days = Math.round((new Date(today()) - new Date(first)) / 86400000) + 1;
@@ -1055,6 +1094,7 @@ function render() {
   renderHome();
   renderBank();
   renderLoans();
+  renderProfile();
 
   const chosen = $("outFund").value;
   $("outFund").replaceChildren(...[{id: "", name: "— Chọn quỹ —"}, ...data.funds,
@@ -1269,8 +1309,9 @@ $("fDebt").onsubmit = e => {
 
 // Xoa toan bo so tien, giu lai ten quy, quy no va lich
 $("resetMoney").onclick = () => {
-  if (!confirm("Xoá TẤT CẢ tiền và lịch sử để nhập lại? Tên quỹ, quỹ nợ và lịch nhắc vẫn giữ.")) return;
-  if (!confirm("Không hoàn lại được. Xoá thật chứ?")) return;
+  if (!confirm("Xoá TẤT CẢ tiền và lịch sử để nhập lại? Tên quỹ, quỹ nợ, khoản vay và lịch nhắc vẫn giữ.")) return;
+  if (!confirm("Xoá thật chứ? Nếu nhầm, bấm Khôi phục để lấy lại.")) return;
+  backupMoney();
   data.free = data.saving = data.salary = 0;
   data.salaryMonth = "";
   data.history = [];
@@ -1363,7 +1404,7 @@ const VIEWS = {home: ["Xin chào 👋", ""], chi: ["Chi tiêu 👛", ""],
   quy: ["Quỹ của tôi", "chi"], chiphi: ["Khoản chi", "chi"], lichsu: ["Lịch sử", "chi"], tongquan: ["Tổng quan", "chi"],
   ct: ["Chi tiết quỹ", "quy"],
   no: ["Trả nợ 💳", "chi"], tietkiem: ["Tiết kiệm 🐷", "chi"],
-  nganhang: ["Ngân hàng 🏦", "chi"], vay: ["Khoản vay 🏛️", "chi"], themvay: ["Kê khai khoản vay", "vay"],
+  nganhang: ["Ngân hàng 🏦", "chi"], hoso: ["Hồ sơ của tôi", ""], matkhau: ["Đổi mật khẩu", "hoso"], vay: ["Khoản vay 🏛️", "chi"], themvay: ["Kê khai khoản vay", "vay"],
   v: ["Khoản vay", "vay"], lich: ["Nhắc lịch ⏰", ""], themlich: ["Thêm lịch trình", "lich"],
   homnay: ["Hôm nay", "lich"], tatca: ["Tất cả lịch", "lich"]};
 
@@ -1446,6 +1487,7 @@ booting = false;
 show();
 startBank();
 setupLoans();
+setupProfile();
 // Qua ngay moi khi app dang mo
 setInterval(() => { if (roll()) save(); }, 30000);
 document.addEventListener("visibilitychange", () => {

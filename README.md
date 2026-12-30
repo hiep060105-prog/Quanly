@@ -14,6 +14,9 @@ App Android quản lý chi tiêu và nhắc lịch, đăng nhập và lưu dữ 
 ## Khoản vay
 `assets/loans.js`: người dùng kê khai, app suy ra lãi suất theo dư nợ giảm dần, lập lịch trả, gắn lịch nhắc và vẽ biểu đồ.
 
+## Hồ sơ và khôi phục
+`assets/profile.js`: tên hiển thị, ảnh đại diện (lưu trong dữ liệu người dùng), đổi mật khẩu, khôi phục sau khi xoá tiền.
+
 ## Bảo trì và cập nhật
 Bảng `cau_hinh` trên Supabase (một dòng duy nhất):
 - `bao_tri`: bật để khoá app với thông báo trong `thong_bao`
