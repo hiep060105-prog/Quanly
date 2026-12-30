@@ -76,6 +76,38 @@ public class MainActivity extends Activity {
             }
         }
 
+        @JavascriptInterface
+        public int bankStatus() {
+            return BankListener.status(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public void bankSet(boolean on) {
+            BankListener.setOn(getApplicationContext(), on);
+        }
+
+        @JavascriptInterface
+        public String bankList() {
+            return BankListener.list(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public void bankDone(String id) {
+            BankListener.done(getApplicationContext(), id);
+        }
+
+        @JavascriptInterface
+        public void bankSettings(boolean appInfo) {
+            try {
+                startActivity(appInfo
+                        ? new Intent("android.settings.APPLICATION_DETAILS_SETTINGS",
+                                Uri.parse("package:" + getPackageName()))
+                        : new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+            } catch (Exception e) {
+                android.util.Log.e("QuanLy", "Khong mo duoc cai dat", e);
+            }
+        }
+
         // Chi mo link tai ban moi tu kho cua app
         @JavascriptInterface
         public void open(String url) {

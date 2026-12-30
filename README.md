@@ -8,6 +8,9 @@ App Android quản lý chi tiêu và nhắc lịch, đăng nhập và lưu dữ 
 - `src/`: phần Android (WebView, thông báo)
 - `build.sh`: đóng gói APK
 
+## Ngân hàng
+`BankListener.java` đọc thông báo Techcombank (`vn.com.techcombank.bb.app`), `assets/bank.js` hỏi người dùng rồi mới ghi vào quỹ.
+
 ## Bảo trì và cập nhật
 Bảng `cau_hinh` trên Supabase (một dòng duy nhất):
 - `bao_tri`: bật để khoá app với thông báo trong `thong_bao`

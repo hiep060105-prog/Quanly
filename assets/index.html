@@ -198,6 +198,7 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
     <div class="hello" id="hello"></div>
     <span id="bannerDate"></span>
   </div>
+  <div id="bankHome"></div>
   <div class="quick">
     <button type="button" class="tile money" data-go="chi"><i>👛</i>
       <span>Chi tiêu<small id="homeMoney"></small></span></button>
@@ -217,6 +218,7 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
 </section>
 
 <section data-view="chi" hidden>
+  <div id="bankChi"></div>
   <div id="debtDue"></div>
   <div id="salaryAsk" class="card" hidden>
     <h3>Bạn đã nhận lương tháng này chưa?</h3>
@@ -239,6 +241,7 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   <button type="button" class="entry" data-go="tongquan"><i>📊</i><span>Tổng quan<small id="subToday"></small></span></button>
   <button type="button" class="entry" data-go="no"><i>💳</i><span>Trả nợ<small id="subDebt"></small></span></button>
   <button type="button" class="entry" data-go="tietkiem"><i>🐷</i><span>Tiết kiệm<small id="subSave"></small></span></button>
+  <button type="button" class="entry" data-go="nganhang" id="bankEntry" hidden><i>🏦</i><span>Ngân hàng<small id="subBank"></small></span></button>
   <button type="button" class="entry" data-go="lichsu"><i>📜</i><span>Lịch sử<small>Các khoản đã ghi</small></span></button>
   <button type="button" class="del" id="resetMoney">🗑️ Xoá tất cả tiền để nhập lại</button>
 </section>
@@ -358,6 +361,21 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   <div class="card"><h3>7 ngày gần đây</h3><div class="chart" id="savingChart"></div></div>
 </section>
 
+<section data-view="nganhang" hidden>
+  <div id="bankList"></div>
+  <div class="card">
+    <h3>Tự nhận tiền từ Techcombank</h3>
+    <p id="bankState"></p>
+    <button type="button" id="bankToggle"></button>
+    <div id="bankSetup" hidden>
+      <button type="button" id="bankGrant">1. Cấp quyền đọc thông báo</button>
+      <button type="button" class="del" id="bankInfo">Công tắc bị mờ? Mở thông tin ứng dụng</button>
+      <small>Nếu công tắc bị mờ: ở màn thông tin ứng dụng bấm ⋮ góc trên, chọn "Cho phép chế độ cài đặt bị hạn chế", rồi quay lại bước 1.</small>
+    </div>
+    <p><small>App chỉ đọc thông báo biến động số dư của Techcombank, không lưu số tài khoản hay số dư, không cần mật khẩu ngân hàng.</small></p>
+  </div>
+</section>
+
 <section data-view="lichsu" hidden><div class="card" id="history"></div></section>
 
 <section data-view="lich" hidden>
@@ -449,6 +467,7 @@ window.onerror = (message, file, row) => {
 };
 </script>
 <script src="cloud.js"></script>
+<script src="bank.js"></script>
 <script>
 const KEY = "vi-va-lich:" + (session ? session.uid : "khach");
 let data = {free: 0, saving: 0, funds: [], history: [], events: [], next: 1,
@@ -998,6 +1017,7 @@ function render() {
   $("funds").replaceChildren(...data.funds.map(fundTile));
   renderDetail();
   renderHome();
+  renderBank();
 
   const chosen = $("outFund").value;
   $("outFund").replaceChildren(...[{id: "", name: "— Chọn quỹ —"}, ...data.funds,
@@ -1304,7 +1324,7 @@ const VIEWS = {home: ["Xin chào 👋", ""], chi: ["Chi tiêu 👛", ""],
   quy: ["Quỹ của tôi", "chi"], chiphi: ["Khoản chi", "chi"], lichsu: ["Lịch sử", "chi"], tongquan: ["Tổng quan", "chi"],
   ct: ["Chi tiết quỹ", "quy"],
   no: ["Trả nợ 💳", "chi"], tietkiem: ["Tiết kiệm 🐷", "chi"],
-  lich: ["Nhắc lịch ⏰", ""], themlich: ["Thêm lịch trình", "lich"],
+  nganhang: ["Ngân hàng 🏦", "chi"], lich: ["Nhắc lịch ⏰", ""], themlich: ["Thêm lịch trình", "lich"],
   homnay: ["Hôm nay", "lich"], tatca: ["Tất cả lịch", "lich"]};
 
 function current() {
@@ -1378,6 +1398,7 @@ fill(data.day);
 save();
 booting = false;
 show();
+startBank();
 // Qua ngay moi khi app dang mo
 setInterval(() => { if (roll()) save(); }, 30000);
 document.addEventListener("visibilitychange", () => {

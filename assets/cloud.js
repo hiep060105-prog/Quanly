@@ -45,6 +45,7 @@ async function token() {
   } catch (e) {
     if (e.status === 400 || e.status === 401) {   // phien het han han: dang nhap lai
       localStorage.removeItem("ql-session");
+      if (window.Android && window.Android.bankSet) window.Android.bankSet(false);
       location.reload();
     }
     throw e;
@@ -222,6 +223,7 @@ async function logout() {
     if (meta().dirty && !confirm("Chưa lưu được lên máy chủ. Dữ liệu vẫn nằm trên máy này. Vẫn đăng xuất?")) return;
   }
   if (window.Android) window.Android.schedule("[]");
+  if (window.Android && window.Android.bankSet) window.Android.bankSet(false);
   localStorage.removeItem("ql-session");
   location.hash = "";
   location.reload();

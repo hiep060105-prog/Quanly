@@ -94,7 +94,7 @@ public class Alarms extends BroadcastReceiver {
     }
 
     @SuppressWarnings("deprecation")
-    private static void notify(Context c, int id, String title, String text) throws Exception {
+    static void notify(Context c, int id, String title, String text) throws Exception {
         NotificationManager nm =
                 (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         Notification.Builder b = new Notification.Builder(c)
