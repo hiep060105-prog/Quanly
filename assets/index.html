@@ -195,6 +195,16 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
 .viewing small,#myViewers small,#sharedWithMe small{display:block}
 .tabs{margin-bottom:12px}
 #authError{color:var(--red);font-weight:700;text-align:center;font-size:14px;margin-top:8px}
+#goalGate{position:fixed;inset:0;z-index:3;overflow:auto;display:flex;padding:24px 18px;color:#fff;
+  background:linear-gradient(150deg,#3b2f8f,#6a5cf0 45%,#13b5a6)}
+#goalGate .inner{width:100%;max-width:420px;margin:auto;text-align:center}
+#goalGate h2{margin:0;font-size:28px;font-weight:800}
+#goalGate .panel{text-align:left}
+body.asking{overflow:hidden}
+#goalNew button{background:#e5484d1f;color:var(--red)}
+#goalNew .item>.row:last-child{margin:0}
+.check span{overflow-wrap:anywhere}
+#goalList .item>.check{flex:1;min-width:0}
 @keyframes float{50%{transform:translateY(24px) scale(1.06)}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
 </style>
@@ -212,6 +222,7 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
     <div class="hello" id="hello"></div>
     <span id="bannerDate"></span>
   </div>
+  <button type="button" class="entry" data-go="muctieu"><i>🎯</i><span>Mục tiêu hôm nay<small id="subGoal"></small></span></button>
   <div id="bankHome"></div>
   <div id="shareHome"></div>
   <div class="quick">
@@ -227,6 +238,16 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   <div class="card tip"><i>💡</i><span id="tip"></span></div>
   <button type="button" class="del" id="homeReset" hidden>Bỏ ảnh nền trang chủ</button>
   <button type="button" class="entry account" data-go="hoso"><i class="avatar" id="miniAvatar"></i><span><b id="who"></b><small id="cloud"></small></span></button>
+</section>
+
+<section data-view="muctieu" hidden>
+  <div class="card" id="goalList"></div>
+  <div class="card">
+    <form id="fGoal">
+      <input id="goalAdd" maxlength="120" autocomplete="off" placeholder="Thêm mục tiêu hôm nay">
+      <button>Thêm</button>
+    </form>
+  </div>
 </section>
 
 <section data-view="chi" hidden>
@@ -547,6 +568,23 @@ body.locked>header,body.locked>section,body.locked>#alert{display:none!important
   </div>
 </div>
 
+<div id="goalGate" hidden>
+  <div class="inner">
+    <div class="logo">🎯</div>
+    <h2>Mục tiêu hôm nay</h2>
+    <p>Hôm nay bạn muốn làm được gì?</p>
+    <div class="panel">
+      <div id="goalOld"><small>Chưa xong, đã chuyển sang hôm nay</small><div id="goalOldList"></div></div>
+      <div id="goalNew"></div>
+      <form id="fGoalGate">
+        <input id="goalText" maxlength="120" autocomplete="off" placeholder="Ví dụ Học 1 tiếng tiếng Anh">
+        <button class="ghost">➕ Thêm mục tiêu khác</button>
+      </form>
+      <button type="button" id="goalEnter">Vào app</button>
+    </div>
+  </div>
+</div>
+
 <div id="gate" hidden>
   <div class="logo" id="gateIcon"></div>
   <h2 id="gateTitle"></h2>
@@ -570,6 +608,7 @@ window.onerror = (message, file, row) => {
 <script src="loans.js"></script>
 <script src="profile.js"></script>
 <script src="share.js"></script>
+<script src="goals.js"></script>
 <script>
 const KEY = "vi-va-lich:" + (session ? session.uid : "khach");
 let data = {free: 0, saving: 0, funds: [], history: [], events: [], next: 1,
@@ -1123,6 +1162,7 @@ function render() {
   renderBank();
   renderLoans();
   renderProfile();
+  renderGoals();
 
   const chosen = $("outFund").value;
   $("outFund").replaceChildren(...[{id: "", name: "— Chọn quỹ —"}, ...data.funds,
@@ -1426,7 +1466,7 @@ $("fEvent").onsubmit = e => {
   toast("Đã thêm lịch ⏰");
 };
 
-const VIEWS = {home: ["Xin chào 👋", ""], chi: ["Chi tiêu 👛", ""],
+const VIEWS = {muctieu: ["Mục tiêu hôm nay 🎯", ""], home: ["Xin chào 👋", ""], chi: ["Chi tiêu 👛", ""],
   them: ["Thêm tiền vào quỹ", "chi"], luong: ["Cố định hằng tháng", "them"],
   homthu: ["Thu nhập hôm nay", "them"], tao: ["Tạo quỹ", "quy"],
   quy: ["Quỹ của tôi", "chi"], chiphi: ["Khoản chi", "chi"], lichsu: ["Lịch sử", "chi"], tongquan: ["Tổng quan", "chi"],
@@ -1518,6 +1558,7 @@ startBank();
 setupLoans();
 setupProfile();
 setupShare();
+setupGoals();
 // Qua ngay moi khi app dang mo
 setInterval(() => { if (roll()) save(); }, 30000);
 document.addEventListener("visibilitychange", () => {

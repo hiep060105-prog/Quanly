@@ -257,7 +257,7 @@ async function start() {
     q("auth").hidden = true;
   }
   startApp();
-  sync();
+  sync().then(startGoals);
   setInterval(() => { if (meta().dirty) sync(); }, 20000);
   window.addEventListener("online", sync);
   document.addEventListener("visibilitychange", () => {
